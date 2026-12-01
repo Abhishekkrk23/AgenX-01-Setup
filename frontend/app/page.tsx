@@ -4,8 +4,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
+).replace(/\/+$/, "");
 
 interface Review {
   id: number;
@@ -70,6 +71,13 @@ function getSeverityBadgeClasses(severity: string): string {
   return "bg-blue-900/30 text-blue-400 border border-blue-800/50";
 }
 
+function getConnectionErrorMessage(): string {
+  if (API_BASE_URL.includes("127.0.0.1") || API_BASE_URL.includes("localhost")) {
+    return `Cannot reach FastAPI backend at ${API_BASE_URL}. Start it with: uvicorn main:app --reload`;
+  }
+  return `Cannot reach backend API at ${API_BASE_URL}. If hosted on a free tier, it may be waking up—wait ~30 seconds and click Refresh.`;
+}
+
 export default function Dashboard() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
@@ -122,9 +130,7 @@ export default function Dashboard() {
     } catch (error) {
       console.error("Error fetching dashboard data:", error);
       setBackendHealth(null);
-      setConnectionError(
-        `Cannot reach FastAPI backend at ${API_BASE_URL}. Start it with: uvicorn main:app --reload`
-      );
+      setConnectionError(getConnectionErrorMessage());
     } finally {
       setLoading(false);
     }
@@ -144,9 +150,7 @@ export default function Dashboard() {
         if (!active) return;
         console.error("Error fetching dashboard data:", error);
         setBackendHealth(null);
-        setConnectionError(
-          `Cannot reach FastAPI backend at ${API_BASE_URL}. Start it with: uvicorn main:app --reload`
-        );
+        setConnectionError(getConnectionErrorMessage());
         setLoading(false);
       });
     return () => {

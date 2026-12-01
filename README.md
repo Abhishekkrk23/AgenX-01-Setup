@@ -88,6 +88,25 @@ npm run dev
 
 Open **http://localhost:3000** in your browser.
 
+## Deploy Live (Free Cloud Hosting: Render + Vercel)
+
+Deploy the backend and frontend to share a 1-click live demo URL on your resume:
+
+1. **Deploy Backend on [Render](https://render.com) (using `render.yaml`):**
+   - Create a **New Blueprint** (or **Web Service**) connected to this GitHub repository.
+   - Render detects `render.yaml` automatically (`pip install -r requirements.txt` and `uvicorn main:app --host 0.0.0.0 --port $PORT`).
+   - Add your secret env vars: `GROQ_API_KEY` (required) and `GITHUB_TOKEN` (recommended for higher GitHub API rate limits).
+   - Copy your Render URL (e.g., `https://agenx-api.onrender.com`).
+
+2. **Deploy Frontend on [Vercel](https://vercel.com):**
+   - Import this GitHub repository in Vercel.
+   - Set **Root Directory** to `frontend`.
+   - Add environment variable `NEXT_PUBLIC_API_URL` = your Render backend URL.
+   - Deploy and copy your Vercel URL (e.g., `https://agenx-01-setup.vercel.app`).
+
+3. **Set `FRONTEND_URL` on Render (Optional for custom domains):**
+   - `*.vercel.app` origins are already allowed via `CORS_ORIGIN_REGEX`. If you attach a custom domain, set `FRONTEND_URL` on Render to that URL.
+
 ## API Endpoints
 
 | Method | Endpoint | Description |

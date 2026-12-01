@@ -24,14 +24,19 @@ allowed_origins = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
 ]
-extra_origin = os.getenv("FRONTEND_URL", "").strip()
-if extra_origin and extra_origin not in allowed_origins:
-    allowed_origins.append(extra_origin)
+raw_frontend_urls = os.getenv("FRONTEND_URL", "")
+for origin in raw_frontend_urls.split(","):
+    cleaned = origin.strip().rstrip("/")
+    if cleaned and cleaned not in allowed_origins:
+        allowed_origins.append(cleaned)
+
+cors_origin_regex = os.getenv("CORS_ORIGIN_REGEX", r"https://.*\.vercel\.app").strip() or None
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
-    allow_credentials=True,
+    allow_origin_regex=cors_origin_regex,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
